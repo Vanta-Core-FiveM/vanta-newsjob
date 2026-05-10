@@ -16,18 +16,17 @@ local function SpawnReporterVehicle(args)
 
     QBCore.Functions.TriggerCallback('QBCore:Server:SpawnVehicle', function(netId)
         local veh = NetToVeh(netId)
-        SetVehicleNumberPlateText(veh, "WZNW"..tostring(math.random(1000, 9999)))
+        local plate = "WZNW" .. math.random(1000, 9999)
+        SetVehicleNumberPlateText(veh, plate)
+        CurrentPlate[plate] = true
         SetEntityHeading(veh, coords.w)
         exports['LegacyFuel']:SetFuel(veh, 100.0)
         TaskWarpPedIntoVehicle(PlayerPedId(), veh, -1)
-        local plate = QBCore.Functions.GetPlate(veh)
-        CurrentPlate[plate] = true
         TriggerEvent("vehiclekeys:client:SetOwner", plate)
         SetVehicleEngineOn(veh, true, true, false)
         if args.modLivery then
-            local liveNum = args.modLivery
-            if GetVehicleLiveryCount(veh) < 0 then liveNum = args.modLivery - 1 end
-            QBCore.Functions.SetVehicleProperties(veh, {modLivery = tonumber(liveNum)})
+            local livery = GetVehicleLiveryCount(veh) < 0 and args.modLivery - 1 or args.modLivery
+            QBCore.Functions.SetVehicleProperties(veh, { modLivery = livery })
         end
         if Config.UseableItems and args.location == "vehicle" then
             TriggerServerEvent('qb-newsjob:server:addVehicleItems', plate)
