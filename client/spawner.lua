@@ -29,6 +29,9 @@ local function SpawnReporterVehicle(args)
             QBCore.Functions.SetVehicleProperties(veh, {modLivery = tonumber(liveNum)})
         end
         CurrentPlate[plate] = true
+        if args.location == "vehicle" and Config.UseableItems then
+            TriggerServerEvent('qb-newsjob:server:addVehicleItems', plate)
+        end
     end, args.vehicle, coords, true)
 end
 
