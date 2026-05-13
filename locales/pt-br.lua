@@ -1,9 +1,9 @@
 local Translations = {
     text = {
         weazle_overlay = "Overlay da Weazle ~INPUT_PICKUP~ \nOverlay do Filme: ~INPUT_INTERACTION_MENU~",
-        weazel_news_vehicles = "Veículos da Weazel News",
+        vehicle = "Veículos da Weazel News",
         close_menu = "⬅ Fechar Menu",
-        weazel_news_helicopters = "Helicópteros da Weazel News",
+        heli = "Helicópteros da Weazel News",
         store_vehicle = "~g~E~w~ - Armazenar o Veículo",
         vehicles = "~g~E~w~ - Veículos",
         store_helicopters = "~g~E~w~ - Armazenar os Helicópteros",

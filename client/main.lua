@@ -1,5 +1,36 @@
 QBCore = exports['qb-core']:GetCoreObject()
 PlayerJob = {}
+CurrentPlate = {}
+
+RegisterNetEvent('QBCore:Client:OnPlayerLoaded', function()
+    PlayerJob = QBCore.Functions.GetPlayerData().job
+    if PlayerJob.name ~= "reporter" then return end
+
+    local blip = AddBlipForCoord(Config.Locations["vehicle"].coords.x, Config.Locations["vehicle"].coords.y, Config.Locations["vehicle"].coords.z)
+    SetBlipSprite(blip, 225)
+    SetBlipDisplay(blip, 4)
+    SetBlipScale(blip, 0.6)
+    SetBlipAsShortRange(blip, true)
+    SetBlipColour(blip, 1)
+    BeginTextCommandSetBlipName("STRING")
+    AddTextComponentSubstringPlayerName(Lang:t("text.vehicle"))
+    EndTextCommandSetBlipName(blip)
+end)
+
+RegisterNetEvent('QBCore:Client:OnJobUpdate', function(JobInfo)
+    PlayerJob = JobInfo
+    if PlayerJob.name ~= "reporter" then return end
+
+    local blip = AddBlipForCoord(Config.Locations["vehicle"].coords.x, Config.Locations["vehicle"].coords.y, Config.Locations["vehicle"].coords.z)
+    SetBlipSprite(blip, 225)
+    SetBlipDisplay(blip, 4)
+    SetBlipScale(blip, 0.6)
+    SetBlipAsShortRange(blip, true)
+    SetBlipColour(blip, 1)
+    BeginTextCommandSetBlipName("STRING")
+    AddTextComponentSubstringPlayerName(Lang:t("text.vehicle"))
+    EndTextCommandSetBlipName(blip)
+end)
 
 local function DrawText3D(x, y, z, text)
 	SetTextScale(0.35, 0.35)
@@ -14,131 +45,6 @@ local function DrawText3D(x, y, z, text)
     local factor = (string.len(text)) / 370
     DrawRect(0.0, 0.0+0.0125, 0.017+ factor, 0.03, 0, 0, 0, 75)
     ClearDrawOrigin()
-end
-
-RegisterNetEvent('QBCore:Client:OnPlayerLoaded', function()
-    PlayerJob = QBCore.Functions.GetPlayerData().job
-    if PlayerJob.name == "reporter" then
-        local blip = AddBlipForCoord(Config.Locations["vehicle"].coords.x, Config.Locations["vehicle"].coords.y, Config.Locations["vehicle"].coords.z)
-        SetBlipSprite(blip, 225)
-        SetBlipDisplay(blip, 4)
-        SetBlipScale(blip, 0.6)
-        SetBlipAsShortRange(blip, true)
-        SetBlipColour(blip, 1)
-        BeginTextCommandSetBlipName("STRING")
-        AddTextComponentSubstringPlayerName(Config.Locations["vehicle"].label)
-        EndTextCommandSetBlipName(blip)
-    end
-end)
-
-RegisterNetEvent('QBCore:Client:OnJobUpdate', function(JobInfo)
-    PlayerJob = JobInfo
-    if PlayerJob.name == "reporter" then
-        local blip = AddBlipForCoord(Config.Locations["vehicle"].coords.x, Config.Locations["vehicle"].coords.y, Config.Locations["vehicle"].coords.z)
-        SetBlipSprite(blip, 225)
-        SetBlipDisplay(blip, 4)
-        SetBlipScale(blip, 0.6)
-        SetBlipAsShortRange(blip, true)
-        SetBlipColour(blip, 1)
-        BeginTextCommandSetBlipName("STRING")
-        AddTextComponentSubstringPlayerName(Config.Locations["vehicle"].label)
-        EndTextCommandSetBlipName(blip)
-    end
-end)
-
-function TakeOutVehicle(vehicleInfo)
-    local coords = Config.Locations["vehicle"].coords
-    QBCore.Functions.TriggerCallback('QBCore:Server:SpawnVehicle', function(netId)
-        local veh = NetToVeh(netId)
-        SetVehicleNumberPlateText(veh, "WZNW"..tostring(math.random(1000, 9999)))
-        SetEntityHeading(veh, coords.w)
-        exports['LegacyFuel']:SetFuel(veh, 100.0)
-        TaskWarpPedIntoVehicle(PlayerPedId(), veh, -1)
-        TriggerEvent("vehiclekeys:client:SetOwner", QBCore.Functions.GetPlate(veh))
-        SetVehicleEngineOn(veh, true, true)
-        SetVehicleLivery(veh, 2)
-        if not Config.UseableItems then return end
-        TriggerServerEvent("qb-newsjob:server:addVehicleItems", QBCore.Functions.GetPlate(veh))
-    end, vehicleInfo, coords, true)
-end
-
-function MenuGarage()
-    local vehicleMenu = {
-        {
-            header = Lang:t("text.weazel_news_vehicles"),
-            isMenuHeader = true
-        }
-    }
-
-    local Vehicles = Config.Vehicles[QBCore.Functions.GetPlayerData().job.grade.level]
-    for veh, label in pairs(Vehicles) do
-        vehicleMenu[#vehicleMenu+1] = {
-            header = label,
-            txt = "",
-            params = {
-                event = "qb-newsjob:client:TakeOutVehicle",
-                args = {
-                    vehicle = veh
-                }
-            }
-        }
-    end
-    vehicleMenu[#vehicleMenu+1] = {
-        header = Lang:t("text.close_menu"),
-        txt = "",
-        params = {
-            event = "qb-menu:client:closeMenu"
-        }
-
-    }
-    exports['qb-menu']:openMenu(vehicleMenu)
-end
-
-function TakeOutHelicopters(vehicleInfo)
-    local coords = Config.Locations["heli"].coords
-    QBCore.Functions.TriggerCallback('QBCore:Server:SpawnVehicle', function(netId)
-        local veh = NetToVeh(netId)
-        SetVehicleNumberPlateText(veh, "WZNW"..tostring(math.random(1000, 9999)))
-        SetEntityHeading(veh, coords.w)
-        exports['LegacyFuel']:SetFuel(veh, 100.0)
-        TaskWarpPedIntoVehicle(PlayerPedId(), veh, -1)
-        TriggerEvent("vehiclekeys:client:SetOwner", QBCore.Functions.GetPlate(veh))
-        SetVehicleEngineOn(veh, true, true)
-        SetVehicleLivery(veh, 2)
-        CurrentPlate = QBCore.Functions.GetPlate(veh)
-    end, vehicleInfo, coords, true)
-end
-
-function MenuHeliGarage()
-    local vehicleMenu = {
-        {
-            header = Lang:t("text.weazel_news_helicopters"),
-            isMenuHeader = true
-        }
-    }
-
-    local Helicopters = Config.Helicopters[QBCore.Functions.GetPlayerData().job.grade.level]
-    for veh, label in pairs(Helicopters) do
-        vehicleMenu[#vehicleMenu+1] = {
-            header = label,
-            txt = "",
-            params = {
-                event = "qb-newsjob:client:TakeOutHelicopters",
-                args = {
-                    vehicle = veh
-                }
-            }
-        }
-    end
-    vehicleMenu[#vehicleMenu+1] = {
-        header = Lang:t("text.close_menu"),
-        txt = "",
-        params = {
-            event = "qb-menu:client:closeMenu"
-        }
-
-    }
-    exports['qb-menu']:openMenu(vehicleMenu)
 end
 
 CreateThread(function()
@@ -159,9 +65,9 @@ CreateThread(function()
                         end
                         if IsControlJustReleased(0, 38) then
                             if IsPedInAnyVehicle(PlayerPedId(), false) then
-                                DeleteVehicle(GetVehiclePedIsIn(PlayerPedId()))
+                                StoreCurrentVehicle()
                             else
-                                MenuGarage()
+                                MenuGarage("vehicle")
                             end
                         end
                     end
@@ -176,9 +82,9 @@ CreateThread(function()
                         end
                         if IsControlJustReleased(0, 38) then
                             if IsPedInAnyVehicle(PlayerPedId(), false) then
-                                DeleteVehicle(GetVehiclePedIsIn(PlayerPedId()))
+                                StoreCurrentVehicle()
                             else
-                                MenuHeliGarage()
+                                MenuGarage("heli")
                             end
                         end
                     end
@@ -240,14 +146,4 @@ CreateThread(function()
             Wait(2500)
         end
     end
-end)
-
-RegisterNetEvent('qb-newsjob:client:TakeOutVehicle', function(data)
-    local vehicle = data.vehicle
-    TakeOutVehicle(vehicle)
-end)
-
-RegisterNetEvent('qb-newsjob:client:TakeOutHelicopters', function(data)
-    local vehicle = data.vehicle
-    TakeOutHelicopters(vehicle)
 end)
