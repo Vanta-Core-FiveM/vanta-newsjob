@@ -86,7 +86,7 @@ local function setupVehicle(result)
     local veh = NetToVeh(result.netId)
     if veh == 0 then return end
     SetEntityAsMissionEntity(veh, true, true)
-    for _, fuel in ipairs({ 'LegacyFuel', 'cdn-fuel', 'ps-fuel', 'qb-fuel' }) do
+    for _, fuel in ipairs({ 'vanta-fuel', 'LegacyFuel', 'cdn-fuel', 'ps-fuel', 'qb-fuel' }) do
         if GetResourceState(fuel) == 'started' then
             pcall(function() exports[fuel]:SetFuel(veh, 100.0) end)
             break
